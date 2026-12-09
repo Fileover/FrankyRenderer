@@ -108,6 +108,7 @@ static PlaceboSettings Salvage(const PlaceboSettings& loaded)
         FIELD(tonal),
         FIELD(userShaders),
         FIELD(blackBars),
+        FIELD(ambientBorder),
         FIELD(imagePosition),
         FIELD(extras),
         // Dependent pairs first together, then individually.
@@ -340,6 +341,13 @@ PlaceboSettings LoadSettings(const std::wstring& display)
         if (key.Query(L"BlackBarsV1", &t, reinterpret_cast<BYTE*>(&saved), &n) == ERROR_SUCCESS && t == REG_BINARY &&
             (n == sizeof(saved) || n == offsetof(BlackBarSettings, dynamic)) && ValidBlackBars(saved))
             settings.blackBars = saved;
+    }
+    {
+        DWORD t = 0, n = sizeof(AmbientBorderSettings);
+        AmbientBorderSettings saved;
+        if (key.Query(L"AmbientBorderV1", &t, reinterpret_cast<BYTE*>(&saved), &n) == ERROR_SUCCESS &&
+            t == REG_BINARY && n == sizeof(saved) && ValidAmbientBorder(saved))
+            settings.ambientBorder = saved;
     }
     Float(key, L"Hue", settings.hue);
     Float(key, L"Temperature", settings.temperature);
@@ -574,7 +582,8 @@ HRESULT ValidateSettings(const PlaceboSettings& s)
         return E_INVALIDARG;
     if (!ValidUserShaders(s.userShaders))
         return E_INVALIDARG;
-    if (!ValidBlackBars(s.blackBars) || s.imagePosition < 0 || s.imagePosition > 2)
+    if (!ValidBlackBars(s.blackBars) || !ValidAmbientBorder(s.ambientBorder) || s.imagePosition < 0 ||
+        s.imagePosition > 2)
         return E_INVALIDARG;
     if (!ValidExtras(s.extras))
         return E_INVALIDARG;
@@ -670,6 +679,7 @@ RenderSettings BackendSettings(const PlaceboSettings& s)
     out.tonal = s.tonal;
     out.userShaders = s.userShaders;
     out.blackBars = s.blackBars;
+    out.ambientBorder = s.ambientBorder;
     out.imagePosition = s.imagePosition;
     out.extras = s.extras;
     out.colorMapping = s.colorMapping;
@@ -822,6 +832,7 @@ static HRESULT WriteSettings(const PlaceboSettings& s)
     save(L"HdrTonalV1", REG_BINARY, &s.tonal, sizeof(s.tonal));
     save(L"UserShadersV4", REG_BINARY, &s.userShaders, sizeof(s.userShaders));
     save(L"BlackBarsV1", REG_BINARY, &s.blackBars, sizeof(s.blackBars));
+    save(L"AmbientBorderV1", REG_BINARY, &s.ambientBorder, sizeof(s.ambientBorder));
     save(L"ImagePosition", REG_DWORD, &s.imagePosition, 4);
     save(L"RendererExtrasV1", REG_BINARY, &s.extras, sizeof(s.extras));
     save(L"ColorMappingV1", REG_BINARY, &s.colorMapping, sizeof(s.colorMapping));

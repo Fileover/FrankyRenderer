@@ -81,6 +81,8 @@ int main()
         old.userShaders.shaders[16].enabled = 1;
         old.userShaders.shaders[16].values[0] = .5f;
         old.blackBars.enabled = TRUE;
+        old.ambientBorder.enabled = TRUE;
+        old.ambientBorder.intensity = 0.75f;
         {
             SetEnvironmentVariableW(L"PLACEBO_RENDERER_TEST_INI", nullptr);
             Require(SUCCEEDED(SaveSettings(old)), "seed registry settings");
@@ -137,6 +139,8 @@ int main()
         Require(text.find("Brightness=0.25") != text.npos, "floats are readable");
         Require(text.find("Scaling.upscaler.filter=\"auto\"") != text.npos &&
                     text.find("Tonal.exposure0=0.2") != text.npos && text.find("BlackBars.enabled=1") != text.npos &&
+                    text.find("AmbientBorder.enabled=1") != text.npos &&
+                    text.find("AmbientBorder.intensity=0.75") != text.npos &&
                     text.find("Shaders.16.enabled=1") != text.npos &&
                     text.find("Shaders.16.parameter0=0.5") != text.npos && text.find("Shaders.order=") != text.npos &&
                     text.find("Extras.") != text.npos && text.find("ColorMapping.") != text.npos &&
@@ -162,7 +166,7 @@ int main()
                 "settings come from the file");
         Require(!strcmp(loaded.scaling.filters[0].filter, "auto") && loaded.tonal.exposure[0] == .2f &&
                     loaded.userShaders.shaders[16].enabled && loaded.userShaders.shaders[16].values[0] == .5f &&
-                    loaded.blackBars.enabled,
+                    loaded.blackBars.enabled && loaded.ambientBorder.enabled && loaded.ambientBorder.intensity == 0.75f,
                 "blocks are read back from their fields");
 
         // Every value read back from the text alone is the same.
